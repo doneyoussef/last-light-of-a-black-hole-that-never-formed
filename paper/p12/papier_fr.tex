@@ -1,0 +1,198 @@
+% Article 10, papier 12 --- version française de paper.tex (version 2, même contenu, mêmes chiffres).
+% Chaque chiffre vient de RESULTS.md, qui cite un fichier de runs/ ; figure : python paper/p12/figures.py --fr.
+% Prépublication, 2026-12-01. Compiler : latexmk -pdf papier_fr.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,graphicx,xcolor,enumitem,icomma}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{3em}
+\newcommand{\fail}[1]{\textbf{#1}}
+
+\title{La dernière lumière d'un trou noir qui ne s'est jamais formé\\[4pt]
+\large Le rayonnement quantique d'un effondrement gravitationnel quasi critique\\ porte les échos de la solution de
+Choptuik}
+\author{Youssef Mouhtada\\ \small Chercheur indépendant}
+\date{\small Prépublication, 1\textsuperscript{er} décembre 2026 \quad doi:\href{https://doi.org/10.5281/zenodo.24721491}{10.5281/zenodo.24721491}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Un champ scalaire autogravitant réglé juste sous le seuil de formation d'un trou noir s'effondre, s'approche de la
+solution de Choptuik, discrètement autosimilaire, puis se disperse, après avoir atteint une courbure qui croît sans
+borne à l'approche du seuil. Comme aucun horizon ne se forme, cette région est visible depuis l'infini. Nous calculons
+l'énergie qu'un champ quantique rayonne vers l'infini pendant un tel « presque trou noir », dans l'évolution non linéaire
+complète, avec deux codes indépendants qui utilisent des jauges différentes et des familles de données initiales
+différentes. Les deux codes reproduisent l'exposant de masse de Choptuik et la température de Hawking dans des contrôles
+pré-enregistrés. L'énergie rayonnée diverge au seuil comme $E\propto\delta^{s}\times P(\ln\delta)$, où $\delta$ est la
+distance relative au seuil, $s=-0,3672\pm0,0005$ concorde avec $-\gamma$, et $P$ est périodique de période
+$4,536\pm0,029$, en accord avec la période des échos de la solution critique, $\Delta/2\gamma=4,61$. Une hypothèse
+concurrente pré-enregistrée, un exposant quantique nouveau, est réfutée ; la pente plus raide, $-0,44$, observée sur les
+premières décades était une moyenne de fenêtre sur une période d'écho incomplète, et les deux codes la reproduisent à
+l'identique. L'énergie quantique rayonnée sous le seuil et la masse classique formée au-dessus sont donc inverses l'une
+de l'autre à la modulation des échos près, ce qui situe l'endroit où la description semi-classique doit céder.
+\end{abstract}
+
+\section{Introduction}
+L'effondrement gravitationnel a un seuil. Dans une famille de données initiales à un paramètre d'amplitude $p$, les
+données avec $p>p^*$ forment un trou noir et celles avec $p<p^*$ se dispersent. Choptuik a découvert qu'au voisinage
+de ce seuil l'évolution s'approche d'une solution universelle, discrètement autosimilaire, et que la masse du trou noir
+formé juste au-dessus varie comme $M\propto(p-p^*)^\gamma$, avec $\gamma\approx0,374$ pour un champ scalaire sans masse
+\cite{Choptuik1993}. L'autosimilarité est discrète, de période d'écho $\Delta\approx3,44$ en échelle logarithmique, ce
+qui superpose à la loi de masse une modulation périodique de période $\Delta/2\gamma$ \cite{Gundlach1995,HodPiran1997} ;
+voir \cite{GundlachMartinGarcia2007} pour une revue.
+
+Sous le seuil, aucun trou noir ne se forme, mais la courbure atteinte au centre croît comme $\delta^{-2\gamma}$, avec
+$\delta=(p^*-p)/p^*$ \cite{GarfinkleDuncan1998}. Comme il n'y a pas d'horizon, cette région de courbure arbitrairement
+grande est en contact causal avec l'infini. Il est naturel de demander quelle quantité de rayonnement quantique émet un
+tel « presque trou noir ». La question appartient au programme plus large de l'effondrement critique semi-classique, qui
+est actif : des champs quantiques formant le trou noir ont été évolués numériquement \cite{BercziSaffinZhou2021}, un
+saut de masse quantique a été prédit lorsque $\gamma\ge1/2$ \cite{BradyOttewill1998}, et il a récemment été soutenu que
+la polarisation du vide autour de la solution autosimilaire habille d'un horizon la singularité nue en devenir
+\cite{TomasevicWu2026}. Dans des modèles analytiques autosimilaires de poussière, l'« explosion » analogue d'une
+singularité nue a été étudiée \cite{IguchiHarada2001}. Nous n'avons pas trouvé de calcul de l'énergie rayonnée vers
+l'infini par l'effondrement sous-critique lui-même, dans l'évolution non linéaire complète, avec sa loi d'échelle et sa
+structure fine.
+
+Notre démarche est délibérément prudente. Nous traitons le champ quantique comme un champ test en deux dimensions, de
+sorte que l'énergie rayonnée découle de la correspondance entre rayons nuls entrants et sortants, et nous calculons
+cette correspondance avec deux codes qui n'ont en commun que la physique. Chaque test a été pré-enregistré, y compris une
+règle de décision entre deux hypothèses sur l'exposant.
+
+\section{Méthode}
+\paragraph{Effondrement classique.} Nous évoluons le système Einstein--champ scalaire sans masse en symétrie sphérique
+avec deux codes. Le \emph{code~1} utilise le feuilletage polaire-aréal ; la contrainte hamiltonienne est résolue
+exactement à chaque évaluation du second membre, grâce à un facteur intégrant qui la rend linéaire en la fonction de
+masse. L'intégration en temps est un Runge--Kutta d'ordre 4 avec dissipation de Kreiss--Oliger ; les données initiales
+sont des gaussiennes entrantes ($r_0=8$, $\sigma=1,5$) sur une grille de $N\in\{3000, 6000, 9000\}$ points jusqu'à
+$R=20$, et $p^*$ est localisé par 36 pas de dichotomie. Le \emph{code~2} suit le schéma en coordonnées nulles de
+Garfinkle \cite{Garfinkle1995} : la grille est indexée par le temps propre central $u$ et chaque point de grille est un
+rayon nul entrant, ce qui rend la carte des rayons directe et la formation de l'horizon régulière. Ses données sont
+posées sur le cône de lumière initial, $\phi=p\,r^2e^{-(r-8)^2/1,5^2}/64$, une autre famille ; il tourne à
+$N\in\{15000, 30000\}$, et $p^*$ est redéterminé par dichotomie à chaque résolution.
+
+\paragraph{Champ quantique.} Pour un champ sans masse en deux dimensions, réfléchi au centre régulier, l'état sortant à
+l'infini est fixé par la carte des rayons $u(v)$, qui associe au temps avancé $v$ d'un rayon entrant le temps retardé
+$u$ auquel il s'échappe. L'énergie rayonnée vers l'infini est alors donnée par la formule du miroir mobile
+\cite{DaviesFulling1977}
+\begin{equation}\label{eq:E}
+E=\frac{1}{48\pi}\int\frac{u''(v)^2}{u'(v)^3}\,dv .
+\end{equation}
+Dans le code~1, nous obtenons $u(v)$ en suivant des rayons nuls radiaux dans la géométrie en évolution, avec une
+coordonnée radiale signée, lisse à travers $r=0$, des triplets de rayons voisins pour les dérivées, et une interpolation
+d'Hermite cubique des temps d'arrivée. Dans le code~2, la carte est l'intégrale $U(v)=\int g_\infty\,du$, évaluée par
+différences d'ordre 4. La mécanique des rayons a été vérifiée avant tout calcul physique : l'espace plat rayonne
+$E\le1,4\times10^{-14}$, $u-v$ est constant à $2\times10^{-12}$ près, et $E$ est stable à $10^{-4}$ près sous quatre
+raffinements successifs de l'ensemble des rayons.
+
+\paragraph{Protocole.} Chaque test a été écrit, avec ses critères, dans un plan daté avant son exécution ; les calculs
+ont tourné sur des sessions CPU de Kaggle, et tous les chiffres ci-dessous sont lus dans leurs sorties journalisées.
+
+\section{Validation des deux codes}
+Le tableau~\ref{tab:ctrl} liste les contrôles pré-enregistrés. Les deux codes reproduisent l'exposant de Choptuik :
+$0,3819$ pour le code~1 à $N=9000$ et $0,3799$ pour le code~2 à $N=30000$, contre $0,374$ dans la littérature. Le code~2
+reproduit la température de Hawking, $\kappa\cdot4M=1$, à $7,5\times10^{-4}$ près pour trois masses de trou noir et deux
+résolutions. Le code~1 n'y parvenait pas : sa jauge polaire gèle l'évolution près de l'horizon, et le contrôle de Hawking
+a \fail{échoué} lors de ses tests de plomberie. C'est cet échec qui a motivé l'écriture du code~2. Le code~1 passe les
+contrôles en espace plat et en champ faible, ce dernier avec $d\ln E/d\ln p=4,047$ pour une valeur attendue de 4.
+
+\begin{table}[t]\centering\footnotesize
+\begin{tabular}{lll}\toprule
+contrôle & résultat & verdict \\\midrule
+exposant de Choptuik, code 1 ($N=9000$, 12 masses) & $\gamma=0,3819$ ($0,3982$ à $N=6000$) & tenu \\
+exposant de Choptuik, code 2 ($N=30000$, 9 masses) & $\gamma=0,3799$ & tenu \\
+Hawking, code 2, $N=15000$, $M=1,25$ ; $1,99$ ; $4,23$ & $\kappa\cdot4M=1,00015$ ; $1,00067$ ; $1,00000$ & tenu \\
+Hawking, code 2, $N=30000$, mêmes masses & $\kappa\cdot4M=0,99994$ ; $1,00075$ ; $0,99994$ & tenu \\
+espace plat, code 1 & $E=1,4\times10^{-14}$ & tenu \\
+champ faible, code 1 : $d\ln E/d\ln p$ (attendu 4) & 4,047 & tenu \\\bottomrule
+\end{tabular}
+\caption{Contrôles pré-enregistrés des deux codes.}
+\label{tab:ctrl}
+\end{table}
+
+\section{Résultats}
+\paragraph{L'énergie diverge au seuil, de façon identique dans les deux codes.} Nous avons calculé $E$ pour 13 valeurs
+de $\delta$ entre $10^{-1}$ et $10^{-4}$ ; aucun trou noir ne se forme (le maximum de $2m/r$ reste sous 0,514). Sur
+$\delta\le10^{-2}$, la pente de $\ln E$ contre $\ln\delta$ vaut $-0,4432$ pour le code~1 à $N=9000$, avec
+$|s(9000)-s(6000)|=0,0002$, et $-0,44160$ et $-0,44159$ pour le code~2 à $N=30000$ et $N=15000$. Entre les deux
+résolutions du code~2, qui diffèrent d'un facteur deux en nombre de rayons, les énergies concordent à
+$6,4\times10^{-5}$ près. Les deux codes, avec des jauges et des données différentes, concordent sur la pente à $0,0016$
+près. Le test d'universalité pré-enregistré, $|s_2-s_1|\le0,05$, a tenu. La bande pré-enregistrée pour la pente,
+$-\gamma\pm20\,\%$, a tenu elle aussi, mais près de son bord : la pente est 18\,\% plus raide que $-\gamma$.
+
+\paragraph{L'exposant asymptotique est $-\gamma$, modulé par les échos.} L'argument dimensionnel prédit
+$E\sim\hbar/L_{\min}$ avec $L_{\min}\propto\delta^{\gamma}$, donc un exposant $-\gamma$ ; une pente mesurée plus raide
+pourrait signaler un exposant véritablement quantique. Nous avons pré-enregistré une décision entre les deux (H1 si
+$|s+0,374|\le0,02$, H2 si $|s+0,374|>0,04$) et prolongé le code~2 à $N=15000$ jusqu'à $\delta=10^{-7}$, avec 17 points ;
+en $\delta=10^{-3}$ et $10^{-4}$, il reproduit le calcul précédent au dernier chiffre. L'ajustement de
+\begin{equation}\label{eq:fit}
+\ln E=a+s\ln\delta+A\sin\!\left(\frac{2\pi\ln\delta}{P}+\varphi\right)
+\end{equation}
+sur $[10^{-7} ; 10^{-3}]$ donne $s=-0,3672\pm0,0005$, $P=4,536\pm0,029$ et $A=0,083$, avec un résidu quadratique moyen
+de $4,8\times10^{-3}$. Les pentes locales alternent : $-0,50$ ; $-0,26$ ; $-0,47$ ; $-0,27$ ; $-0,43$, sur deux périodes
+complètes (fig.~\ref{fig:echo}b). L'hypothèse H1 tient, $|s+\gamma|=0,007$, et la période correspond à la période des
+échos $\Delta/2\gamma=4,61$, avec $\Delta=3,445$, à $0,07$ près pour une tolérance pré-enregistrée de $0,5$. La pente plus
+raide des premières décades était une moyenne de fenêtre sur une période et demie de la modulation, risque que nous
+avions relevé dès le premier résultat.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{fig_echos_fr.pdf}
+\caption{(a) Énergie quantique rayonnée vers l'infini en fonction de la distance $\delta$ au seuil. Les deux codes
+utilisent des familles de données différentes, d'où des normalisations différentes, et suivent la même loi ; le code~2
+est convergé entre $N=15000$ et $N=30000$. (b) Énergie du code~2 compensée par la loi de puissance ajustée
+\eqref{eq:fit} : deux échos complets, de période $4,54$ en $\ln\delta$, contre $\Delta/2\gamma=4,61$ pour la solution de
+Choptuik.}
+\label{fig:echo}
+\end{figure}
+
+\section{Discussion}
+Au-dessus du seuil, la masse du trou noir varie comme $M\propto\delta'^{\gamma}$ multiplié par une fonction périodique de
+$\ln\delta'$ ; au-dessous, nous trouvons que l'énergie quantique rayonnée varie comme $\delta^{-\gamma}$ multiplié par une
+fonction périodique de $\ln\delta$. Leur produit tend donc vers une fonction périodique : l'énergie quantique emportée
+par un « presque trou noir » vaut $\hbar/L_{\min}$, où $L_{\min}$ est la plus petite échelle atteinte par la solution
+critique, à la modulation des échos près. La description semi-classique en champ test doit céder quand $L_{\min}$
+atteint la longueur de Planck, c'est-à-dire pour $\delta\sim(l_P/L_0)^{1/\gamma}$ ; notre calcul donne l'énergie émise
+avant ce point. Lu dans l'autre sens, le rayonnement quantique fournit une troisième mesure de l'exposant critique, après
+la masse et la courbure : il donne $0,367$, en accord avec les masses classiques du même code ($0,380$) et avec la
+littérature ($0,374$).
+
+Plusieurs limites méritent d'être dites. Le champ est un champ test, sans rétroaction ; la réduction en onde $s$ à deux
+dimensions néglige la barrière centrifuge ; nous considérons un seul modèle de matière et deux familles de données
+initiales ; et l'amplitude de la modulation des échos, d'environ $\pm8\,\%$, est mesurée mais non prédite. Un traitement
+à quatre dimensions avec la barrière, et l'inclusion de la rétroaction dans l'esprit de \cite{BercziSaffinZhou2021},
+sont les étapes suivantes naturelles.
+
+\paragraph{Échecs et corrections rapportés.} Le contrôle de Hawking du code~1 a échoué en plomberie à cause de l'horizon
+gelé, ce qui a conduit au code~2. Le centre pré-enregistré $-\gamma$ de la bande de pente a été manqué de 18\,\% ; la cause
+a été trouvée après coup puis testée de façon pré-enregistrée, comme décrit plus haut. Un plantage logiciel dans la phase
+surcritique du code~2, survenu après l'impression des masses, a été corrigé en élargissant la fenêtre d'ajustement de
+Hawking aux huit derniers rayons au moins ; la correction a été déclarée dans un addendum avant la relance, sans changer
+les critères.
+
+\section*{Déclaration sur l'usage des LLM}
+La théorie et la direction de recherche sont celles de l'auteur. Le code a été écrit par des LLM (Claude) sous la
+direction de l'auteur. Les expériences, les pré-enregistrements et les analyses ont été menés en collaboration. Tous les
+chiffres viennent de calculs journalisés.
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{0pt}
+\bibitem{Choptuik1993} M.~W.~Choptuik, Phys.\ Rev.\ Lett.\ 70, 9 (1993).
+\bibitem{Gundlach1995} C.~Gundlach, Phys.\ Rev.\ Lett.\ 75, 3214 (1995), arXiv:gr-qc/9507054.
+\bibitem{HodPiran1997} S.~Hod et T.~Piran, Phys.\ Rev.\ D 55, R440 (1997), arXiv:gr-qc/9606087.
+\bibitem{GundlachMartinGarcia2007} C.~Gundlach et J.~M.~Mart\'in-Garc\'ia, Living Rev.\ Relativ.\ 10, 5 (2007), arXiv:0711.4620.
+\bibitem{GarfinkleDuncan1998} D.~Garfinkle et G.~C.~Duncan, Phys.\ Rev.\ D 58, 064024 (1998), arXiv:gr-qc/9802061.
+\bibitem{BercziSaffinZhou2021} B.~Berczi, P.~M.~Saffin et S.-Y.~Zhou, arXiv:2111.11400.
+\bibitem{BradyOttewill1998} P.~R.~Brady et A.~C.~Ottewill, Phys.\ Rev.\ D 58, 024006 (1998), arXiv:gr-qc/9804058.
+\bibitem{TomasevicWu2026} M.~Toma\v{s}evi\'c et C.-H.~Wu, Phys.\ Rev.\ D 113, 104029 (2026), arXiv:2509.03587 ; C.-H.~Wu,
+Phys.\ Rev.\ D 114, 044092 (2026), arXiv:2606.17135 ; C.-H.~Wu, arXiv:2610.20705.
+\bibitem{IguchiHarada2001} H.~Iguchi et T.~Harada, Class.\ Quantum Grav.\ 18, 3681 (2001), arXiv:gr-qc/0107099.
+\bibitem{Garfinkle1995} D.~Garfinkle, Phys.\ Rev.\ D 51, 5558 (1995), arXiv:gr-qc/9412008.
+\bibitem{DaviesFulling1977} P.~C.~W.~Davies et S.~A.~Fulling, Proc.\ R.\ Soc.\ A 356, 237 (1977).
+\end{thebibliography}
+\end{document}

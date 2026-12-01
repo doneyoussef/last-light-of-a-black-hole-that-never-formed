@@ -1,0 +1,187 @@
+% Article 10, paper 12 --- quantum energy radiated by near-critical (subcritical) Choptuik collapse.
+% Version 2 (rewritten prose), 2026-12-01. Every number comes from RESULTS.md, which cites a file in runs/;
+% figure from paper/p12/figures.py (reads runs/bh). Not published. Compile: latexmk -pdf paper.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,graphicx,xcolor,enumitem}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{3em}
+\newcommand{\fail}[1]{\textbf{#1}}
+
+\title{The last light of a black hole that never formed\\[4pt]
+\large Quantum radiation from near-critical gravitational collapse\\ carries the echoes of the Choptuik solution}
+\author{Youssef Mouhtada\\ \small Independent researcher}
+\date{\small Preprint, 1 December 2026 \quad doi:\href{https://doi.org/10.5281/zenodo.24721491}{10.5281/zenodo.24721491}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+A self-gravitating scalar field tuned just below the threshold of black-hole formation collapses, approaches the
+discretely self-similar Choptuik solution, and disperses again, after reaching a curvature that grows without bound as
+the threshold is approached. Since no horizon forms, this region is visible from infinity. We compute the energy that a
+quantum field radiates to infinity during such a near-miss, in the full nonlinear evolution, with two independent codes
+that use different gauges and different families of initial data. Both codes reproduce Choptuik's mass exponent and
+Hawking's temperature in pre-registered controls. The radiated energy diverges at threshold as
+$E\propto\delta^{s}\times P(\ln\delta)$, where $\delta$ is the fractional distance to the threshold, $s=-0.3672\pm0.0005$
+agrees with $-\gamma$, and $P$ is periodic with period $4.536\pm0.029$, matching the echo period $\Delta/2\gamma=4.61$ of
+the critical solution. A pre-registered alternative, a new quantum exponent, is refuted; the steeper slope $-0.44$ seen
+over the first decades was a window-average over an incomplete echo period, and is reproduced identically by both codes.
+The quantum energy radiated below threshold and the classical mass formed above it are therefore inverse to each other
+up to the echo modulation, which locates where the semiclassical description must fail.
+\end{abstract}
+
+\section{Introduction}
+Gravitational collapse has a threshold. In a one-parameter family of initial data with amplitude $p$, data with
+$p>p^*$ form a black hole and data with $p<p^*$ disperse. Choptuik discovered that near this threshold the evolution
+approaches a universal, discretely self-similar solution, and that the mass of the black hole formed just above it scales
+as $M\propto(p-p^*)^\gamma$ with $\gamma\approx0.374$ for a massless scalar field \cite{Choptuik1993}. The
+self-similarity is discrete, with an echo period $\Delta\approx3.44$ in logarithmic scale, which superposes a periodic
+modulation of period $\Delta/2\gamma$ on the mass scaling \cite{Gundlach1995,HodPiran1997}; see
+\cite{GundlachMartinGarcia2007} for a review.
+
+Below the threshold no black hole forms, but the curvature reached at the centre grows as $\delta^{-2\gamma}$, with
+$\delta=(p^*-p)/p^*$ \cite{GarfinkleDuncan1998}. Because there is no horizon, this region of arbitrarily high curvature
+is in causal contact with infinity. It is natural to ask how much quantum radiation such a near-miss emits. The question
+belongs to the broader programme of semiclassical critical collapse, which is active: quantum fields forming the black
+hole have been evolved numerically \cite{BercziSaffinZhou2021}, a quantum mass gap has been predicted when
+$\gamma\ge1/2$ \cite{BradyOttewill1998}, and vacuum polarization around the self-similar solution has recently been
+argued to dress the would-be naked singularity with a horizon \cite{TomasevicWu2026}. In analytic self-similar dust
+models, the analogous ``explosion'' of a naked singularity has been studied \cite{IguchiHarada2001}. We did not find a
+computation of the energy radiated to infinity by the subcritical collapse itself, in the full nonlinear evolution, with
+its scaling and fine structure.
+
+Our approach is deliberately conservative. We treat the quantum field as a test field in two dimensions, so that the
+radiated energy follows from the map between incoming and outgoing null rays, and we compute that map with two codes
+that share nothing but the physics. Every test was pre-registered, including a decision rule between two hypotheses for
+the exponent.
+
+\section{Method}
+\paragraph{Classical collapse.} We evolve the Einstein--massless-scalar system in spherical symmetry with two codes.
+\emph{Code~1} uses polar-areal slicing; the Hamiltonian constraint is solved exactly at each evaluation of the
+right-hand side, through an integrating factor that makes it linear in the mass function. Time stepping is fourth-order
+Runge--Kutta with Kreiss--Oliger dissipation; initial data are ingoing Gaussians ($r_0=8$, $\sigma=1.5$) on a grid of
+$N\in\{3000,6000,9000\}$ points out to $R=20$, and $p^*$ is located by 36 steps of bisection. \emph{Code~2} follows
+Garfinkle's null-coordinate scheme \cite{Garfinkle1995}: the grid is labelled by the central proper time $u$ and every
+grid point is an ingoing null ray, which makes the ray map direct and keeps horizon formation regular. Its data live on
+the initial light cone, $\phi=p\,r^2e^{-(r-8)^2/1.5^2}/64$, a different family; it runs at $N\in\{15000,30000\}$, and
+$p^*$ is re-bisected at each resolution.
+
+\paragraph{Quantum field.} For a massless field in two dimensions, reflected at the regular centre, the outgoing state
+at infinity is fixed by the ray map $u(v)$ that sends the advanced time $v$ of an incoming ray to the retarded time $u$
+at which it escapes. The energy radiated to infinity is then given by the moving-mirror formula \cite{DaviesFulling1977}
+\begin{equation}\label{eq:E}
+E=\frac{1}{48\pi}\int\frac{u''(v)^2}{u'(v)^3}\,dv .
+\end{equation}
+In code~1 we obtain $u(v)$ by tracing radial null rays through the evolving geometry, with a signed radial coordinate
+that is smooth through $r=0$, triplets of neighbouring rays for the derivatives, and cubic Hermite interpolation of the
+arrival times. In code~2 the map is the integral $U(v)=\int g_\infty\,du$, evaluated with fourth-order differences.
+The ray machinery was checked before any physics run: flat space radiates $E\le1.4\times10^{-14}$, $u-v$ is constant to
+$2\times10^{-12}$, and $E$ is stable to $10^{-4}$ under four successive refinements of the ray set.
+
+\paragraph{Protocol.} Each test was written, with its criteria, in a dated plan before its run; runs were executed on
+Kaggle CPU sessions, and all numbers below are read from their logged outputs.
+
+\section{Validation of the two codes}
+Table~\ref{tab:ctrl} lists the pre-registered controls. Both codes reproduce the Choptuik exponent: $0.3819$ for code~1
+at $N=9000$ and $0.3799$ for code~2 at $N=30000$, against $0.374$ in the literature. Code~2 reproduces Hawking's
+temperature, $\kappa\cdot4M=1$, to within $7.5\times10^{-4}$ for three black-hole masses at two resolutions. Code~1
+could not: its polar gauge freezes the evolution near the horizon, and the Hawking control \fail{failed} in its plumbing
+tests. That failure is the reason code~2 exists. Code~1 passes the flat-space and weak-field controls, the latter with
+$d\ln E/d\ln p=4.047$ against the expected 4.
+
+\begin{table}[t]\centering\footnotesize
+\begin{tabular}{lll}\toprule
+control & result & verdict \\\midrule
+Choptuik exponent, code 1 ($N=9000$, 12 masses) & $\gamma=0.3819$ ($0.3982$ at $N=6000$) & held \\
+Choptuik exponent, code 2 ($N=30000$, 9 masses) & $\gamma=0.3799$ & held \\
+Hawking, code 2, $N=15000$, $M=1.25,\,1.99,\,4.23$ & $\kappa\cdot4M=1.00015,\ 1.00067,\ 1.00000$ & held \\
+Hawking, code 2, $N=30000$, same masses & $\kappa\cdot4M=0.99994,\ 1.00075,\ 0.99994$ & held \\
+flat space, code 1 & $E=1.4\times10^{-14}$ & held \\
+weak field, code 1: $d\ln E/d\ln p$ (expected 4) & 4.047 & held \\\bottomrule
+\end{tabular}
+\caption{Pre-registered controls of the two codes.}
+\label{tab:ctrl}
+\end{table}
+
+\section{Results}
+\paragraph{The energy diverges at threshold, identically in both codes.} We computed $E$ for 13 values of $\delta$
+between $10^{-1}$ and $10^{-4}$; no black hole forms in any of them (the maximum of $2m/r$ stays below 0.514). Over
+$\delta\le10^{-2}$ the slope of $\ln E$ against $\ln\delta$ is $-0.4432$ for code~1 at $N=9000$, with
+$|s(9000)-s(6000)|=0.0002$, and $-0.44160$ and $-0.44159$ for code~2 at $N=30000$ and $N=15000$. Between the two
+resolutions of code~2, which differ by a factor of two in the number of rays, the energies agree to $6.4\times10^{-5}$.
+The two codes, with different gauges and different data, agree on the slope to $0.0016$. The pre-registered
+universality test, $|s_2-s_1|\le0.05$, held. The pre-registered band for the slope, $-\gamma\pm20\,\%$, also held,
+although near its edge: the slope is 18\,\% steeper than $-\gamma$.
+
+\paragraph{The asymptotic exponent is $-\gamma$, modulated by echoes.} The dimensional argument predicts
+$E\sim\hbar/L_{\min}$ with $L_{\min}\propto\delta^{\gamma}$, hence an exponent $-\gamma$; a steeper measured slope could
+signal a genuinely quantum exponent. We pre-registered a decision between the two (H1 if $|s+0.374|\le0.02$, H2 if
+$|s+0.374|>0.04$) and extended code~2 at $N=15000$ to $\delta=10^{-7}$, with 17 points; at $\delta=10^{-3}$ and $10^{-4}$
+it reproduces the previous run to the last digit. Fitting
+\begin{equation}\label{eq:fit}
+\ln E=a+s\ln\delta+A\sin\!\left(\frac{2\pi\ln\delta}{P}+\varphi\right)
+\end{equation}
+on $[10^{-7},10^{-3}]$ gives $s=-0.3672\pm0.0005$, $P=4.536\pm0.029$ and $A=0.083$, with a root-mean-square residual
+of $4.8\times10^{-3}$. The local slopes alternate as $-0.50,-0.26,-0.47,-0.27,-0.43$ over two full periods
+(Fig.~\ref{fig:echo}b). Hypothesis H1 holds, $|s+\gamma|=0.007$, and the period matches the echo period
+$\Delta/2\gamma=4.61$ with $\Delta=3.445$, within $0.07$ against a pre-registered tolerance of $0.5$. The steeper slope
+of the first decades was a window-average over one and a half periods of the modulation, a risk we had noted when the
+first result came in.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{fig_echos.pdf}
+\caption{(a) Quantum energy radiated to infinity against the distance $\delta$ to the threshold. The two codes use
+different families of initial data, hence different normalizations, and follow the same law; code~2 is converged
+between $N=15000$ and $N=30000$. (b) Energy from code~2 compensated by the fitted power law \eqref{eq:fit}: two full
+echoes, of period $4.54$ in $\ln\delta$, against $\Delta/2\gamma=4.61$ for the Choptuik solution.}
+\label{fig:echo}
+\end{figure}
+
+\section{Discussion}
+Above the threshold the black-hole mass scales as $M\propto\delta'^{\gamma}$ times a periodic function of
+$\ln\delta'$; below it, we find that the radiated quantum energy scales as $\delta^{-\gamma}$ times a periodic function
+of $\ln\delta$. Their product therefore tends to a periodic function: the quantum energy carried away by a near-miss is
+$\hbar/L_{\min}$, where $L_{\min}$ is the smallest scale reached by the critical solution, up to the echo modulation. The
+semiclassical test-field description must fail when $L_{\min}$ reaches the Planck length, that is for
+$\delta\sim(l_P/L_0)^{1/\gamma}$; our computation gives the energy emitted before that point. Read the other way, the
+quantum radiation is a third measurement of the critical exponent, after the mass and the curvature: it gives
+$0.367$, consistent with the classical masses of the same code ($0.380$) and with the literature ($0.374$).
+
+Several limitations are worth stating. The field is a test field without backreaction; the two-dimensional $s$-wave
+reduction neglects the centrifugal barrier; we consider a single matter model and two families of initial data; and the
+amplitude of the echo modulation, about $\pm8\,\%$, is measured but not predicted. A four-dimensional treatment with the
+barrier, and the inclusion of backreaction in the spirit of \cite{BercziSaffinZhou2021}, are the natural next steps.
+
+\paragraph{Reported failures and corrections.} The Hawking control of code~1 failed in plumbing because of the frozen
+horizon, which led to code~2. The pre-registered centre $-\gamma$ of the slope band was missed by 18\,\%; the cause was
+found after the fact and tested in a pre-registered way, as described above. A software crash in the supercritical phase
+of code~2, after the masses had been printed, was fixed by enlarging the Hawking fitting window to at least the last
+eight rays; the fix was declared in an addendum before the rerun, with unchanged criteria.
+
+\section*{Statement on the use of LLMs}
+The theory and research direction are the author's. The code was written by LLMs (Claude) under the author's
+direction. Experiments, pre-registrations and analyses were carried out in collaboration. All numbers come from logged
+runs.
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{0pt}
+\bibitem{Choptuik1993} M.~W.~Choptuik, Phys.\ Rev.\ Lett.\ 70, 9 (1993).
+\bibitem{Gundlach1995} C.~Gundlach, Phys.\ Rev.\ Lett.\ 75, 3214 (1995), arXiv:gr-qc/9507054.
+\bibitem{HodPiran1997} S.~Hod and T.~Piran, Phys.\ Rev.\ D 55, R440 (1997), arXiv:gr-qc/9606087.
+\bibitem{GundlachMartinGarcia2007} C.~Gundlach and J.~M.~Mart\'in-Garc\'ia, Living Rev.\ Relativ.\ 10, 5 (2007), arXiv:0711.4620.
+\bibitem{GarfinkleDuncan1998} D.~Garfinkle and G.~C.~Duncan, Phys.\ Rev.\ D 58, 064024 (1998), arXiv:gr-qc/9802061.
+\bibitem{BercziSaffinZhou2021} B.~Berczi, P.~M.~Saffin and S.-Y.~Zhou, arXiv:2111.11400.
+\bibitem{BradyOttewill1998} P.~R.~Brady and A.~C.~Ottewill, Phys.\ Rev.\ D 58, 024006 (1998), arXiv:gr-qc/9804058.
+\bibitem{TomasevicWu2026} M.~Toma\v{s}evi\'c and C.-H.~Wu, Phys.\ Rev.\ D 113, 104029 (2026), arXiv:2509.03587; C.-H.~Wu,
+Phys.\ Rev.\ D 114, 044092 (2026), arXiv:2606.17135; C.-H.~Wu, arXiv:2610.20705.
+\bibitem{IguchiHarada2001} H.~Iguchi and T.~Harada, Class.\ Quantum Grav.\ 18, 3681 (2001), arXiv:gr-qc/0107099.
+\bibitem{Garfinkle1995} D.~Garfinkle, Phys.\ Rev.\ D 51, 5558 (1995), arXiv:gr-qc/9412008.
+\bibitem{DaviesFulling1977} P.~C.~W.~Davies and S.~A.~Fulling, Proc.\ R.\ Soc.\ A 356, 237 (1977).
+\end{thebibliography}
+\end{document}
